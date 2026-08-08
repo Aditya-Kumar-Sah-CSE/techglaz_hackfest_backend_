@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "GuardianAI API",
+    "description": "REST API collection for GuardianAI frontend/control-room integration. Set authToken before running protected requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "authToken", "value": "PASTE_YOUR_BEARER_TOKEN_HERE" },
+    { "key": "cameraId", "value": "PASTE_CAMERA_ID_HERE" },
+    { "key": "officerId", "value": "PASTE_OFFICER_ID_HERE" },
+    { "key": "alertId", "value": "PASTE_ALERT_ID_HERE" },
+    { "key": "incidentId", "value": "PASTE_INCIDENT_ID_HERE" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/../health" }
+    },
+    {
+      "name": "Cameras",
+      "item": [
+        {
+          "name": "List cameras",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/cameras" }
+        },
+        {
+          "name": "Create camera",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"College Main Gate\",\n  \"location\": \"College Campus\",\n  \"latitude\": 12.9716,\n  \"longitude\": 77.5946,\n  \"status\": \"online\"\n}" },
+            "url": "{{baseUrl}}/cameras"
+          }
+        },
+        {
+          "name": "Get camera",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/cameras/{{cameraId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Frame ingestion",
+      "item": [
+        {
+          "name": "Upload camera frame",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "cameraId", "value": "{{cameraId}}", "type": "text" },
+                { "key": "frame", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/frame"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        { "name": "Dashboard summary", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Dashboard map", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/dashboard/map" } }
+      ]
+    },
+    {
+      "name": "Alerts",
+      "item": [
+        { "name": "List alerts", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/alerts?limit=50" } },
+        { "name": "Get alert", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/alerts/{{alertId}}" } },
+        {
+          "name": "Acknowledge alert",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"acknowledged\",\n  \"officerId\": \"{{officerId}}\"\n}" },
+            "url": "{{baseUrl}}/alerts/{{alertId}}/acknowledge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evidence",
+      "item": [
+        { "name": "Evidence by alert", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/evidence/alert/{{alertId}}" } },
+        { "name": "Evidence by camera", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/evidence/camera/{{cameraId}}" } }
+      ]
+    },
+    {
+      "name": "Incidents",
+      "item": [
+        { "name": "List incidents", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/incidents" } },
+        { "name": "Get incident", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/incidents/{{incidentId}}" } },
+        {
+          "name": "Update incident status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"in_progress\"\n}" },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Officers",
+      "item": [
+        { "name": "List officers", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/officers" } },
+        { "name": "Nearest officer", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/officers/nearest?latitude=12.9716&longitude=77.5946" } },
+        {
+          "name": "Create officer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Demo Officer\",\n  \"phone\": \"9999999999\",\n  \"email\": \"officer@example.com\",\n  \"badgeNumber\": \"GA-001\",\n  \"currentLatitude\": 12.9716,\n  \"currentLongitude\": 77.5946,\n  \"available\": true,\n  \"status\": \"available\"\n}" },
+            "url": "{{baseUrl}}/officers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "List notifications", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/notifications" } }
+      ]
+    }
+  ]
+}
